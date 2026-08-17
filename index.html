@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebHub — Link Directory</title>
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- Background Ambient Glow -->
+  <div class="bg-glow"></div>
+
+  <!-- Header / Navbar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <i class="fa-solid fa-link brand-icon"></i>
+        <span class="brand-name">WebHub</span>
+        <span class="brand-badge">Manager Link</span>
+      </div>
+
+      <div class="nav-controls">
+        <div class="stats-counter" id="total-stats">
+          <i class="fa-solid fa-cubes"></i> Loading...
+        </div>
+
+        <button id="btn-open-modal" class="btn-primary" title="Thêm liên kết mới">
+          <i class="fa-solid fa-plus"></i> Thêm Link
+        </button>
+        
+        <button id="auth-toggle" class="btn-icon" title="Trạng thái xác thực (click để nhập lại mật khẩu)">
+          <i class="fa-solid fa-lock"></i>
+        </button>
+
+        <button id="theme-toggle" class="btn-icon" title="Chuyển chế độ Sáng / Tối">
+          <i class="fa-regular fa-sun"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container">
+    
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-badge">
+        <i class="fa-solid fa-bolt"></i> Google Sheets Synchronized
+      </div>
+      <h1 class="hero-title">Khám phá &amp; Chia sẻ <br><span class="text-gradient">Liên kết hữu ích</span></h1>
+      <p class="hero-desc">Bộ lưu trữ liên kết công cụ, tài liệu và trang web yêu thích. Cập nhật liên tục.</p>
+    </section>
+
+    <!-- Control Bar: Search + Filter -->
+    <section class="control-panel">
+      <!-- Search Box -->
+      <div class="search-wrapper">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="search-input" placeholder="Tìm kiếm trang web, mô tả hoặc phân loại... (Ấn '/' để tìm)" autocomplete="off">
+        <kbd class="search-shortcut">/</kbd>
+      </div>
+
+      <!-- Categories Filter -->
+      <div class="categories-bar" id="category-container">
+        <button class="cat-chip active" data-kind="all">
+          <i class="fa-solid fa-border-all"></i> Tất cả
+        </button>
+      </div>
+    </section>
+
+    <!-- Web Cards Grid -->
+    <section class="web-grid" id="web-grid">
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Đang đồng bộ dữ liệu từ Google Sheet...</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Thêm Link Mới -->
+  <div id="modal-add" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-link"></i> Thêm Liên Kết Mới</h3>
+        <button id="btn-close-modal" class="btn-close">&times;</button>
+      </div>
+      <form id="form-add-link">
+        <div class="form-group">
+          <label for="link-url">Địa chỉ Web (URL)*</label>
+          <input type="text" id="link-url" placeholder="ví dụ: google.com hoặc www.github.com" required>
+          <small class="form-hint">Hệ thống sẽ tự động chuẩn hóa dạng http://www...</small>
+        </div>
+
+        <div class="form-group">
+          <label for="link-desc">Mô tả web</label>
+          <input type="text" id="link-desc" placeholder="Nhập mô tả ngắn gọn về trang web...">
+        </div>
+
+        <div class="form-group">
+          <label for="link-kind">Phân loại (Kind)</label>
+          <input type="text" id="link-kind" placeholder="ví dụ: Tools, Social, Dev, News...">
+        </div>
+
+        <div class="form-group">
+          <span class="form-hint"><i class="fa-solid fa-lock-open"></i> Bạn đã xác thực mật khẩu một lần, không cần nhập lại.</span>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-modal" class="btn-secondary">Hủy</button>
+          <button type="submit" id="btn-submit-link" class="btn-primary">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Lưu Liên Kết
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Xóa Link -->
+  <div id="modal-delete" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-trash-can"></i> Xóa Liên Kết</h3>
+        <button id="btn-close-delete" class="btn-close">&times;</button>
+      </div>
+      <p class="delete-warn">
+        Bạn có chắc muốn xóa liên kết <strong id="delete-target"></strong>?<br>
+        Hành động này không thể hoàn tác.
+      </p>
+      <form id="form-delete-link">
+        <div class="form-group">
+          <span class="form-hint"><i class="fa-solid fa-lock-open"></i> Đã xác thực mật khẩu, không cần nhập lại.</span>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-delete" class="btn-secondary">Hủy</button>
+          <button type="submit" id="btn-confirm-delete" class="btn-danger-solid">
+            <i class="fa-solid fa-trash-can"></i> Xóa
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Xác Thực (Nhập mật khẩu 1 lần) -->
+  <div id="modal-auth" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-lock"></i> Xác Thực</h3>
+        <button id="btn-close-auth" class="btn-close">&times;</button>
+      </div>
+      <p class="delete-warn">Nhập mật khẩu <strong>một lần</strong> để thực hiện các thao tác <strong>Thêm, Sửa, Xóa</strong> liên kết. Hệ thống sẽ ghi nhớ trong phiên làm việc này.</p>
+      <form id="form-auth">
+        <div class="form-group">
+          <label for="auth-pass">Mật khẩu*</label>
+          <input type="password" id="auth-pass" placeholder="Nhập mật khẩu..." required>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-auth" class="btn-secondary">Hủy</button>
+          <button type="submit" id="btn-submit-auth" class="btn-primary">
+            <i class="fa-solid fa-unlock"></i> Mở Khóa
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Sửa Link -->
+  <div id="modal-edit" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-pen-to-square"></i> Sửa Liên Kết</h3>
+        <button id="btn-close-edit" class="btn-close">&times;</button>
+      </div>
+      <form id="form-edit-link">
+        <input type="hidden" id="edit-stt">
+        <div class="form-group">
+          <label for="edit-url">Địa chỉ Web (URL)*</label>
+          <input type="text" id="edit-url" placeholder="ví dụ: google.com hoặc www.github.com" required>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-desc">Mô tả web</label>
+          <input type="text" id="edit-desc" placeholder="Nhập mô tả ngắn gọn về trang web...">
+        </div>
+
+        <div class="form-group">
+          <label for="edit-kind">Phân loại (Kind)</label>
+          <input type="text" id="edit-kind" placeholder="ví dụ: Tools, Social, Dev, News...">
+        </div>
+
+        <div class="form-group">
+          <span class="form-hint"><i class="fa-solid fa-lock-open"></i> Đã xác thực mật khẩu, không cần nhập lại.</span>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-edit" class="btn-secondary">Hủy</button>
+          <button type="submit" id="btn-submit-edit" class="btn-primary">
+            <i class="fa-solid fa-floppy-disk"></i> Lưu Thay Đổi
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">Thông báo</div>
+
+  <!-- Footer Bản quyền -->
+  <footer class="site-footer">
+    &copy; 2026 - hoana2007
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
